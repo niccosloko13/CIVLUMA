@@ -10,25 +10,26 @@
 - API FastAPI com SQLAlchemy, autenticação Argon2/JWT e bootstrap administrativo por ambiente.
 - Dashboard, catálogo de cinco fontes públicas e CRUD inicial de projetos de pesquisa.
 - Frontend Next.js com identidade visual CIVLUMA e fluxos de login/cadastro de projetos.
-- Docker Compose com PostgreSQL e API.
-- Cinco testes de fumaça da API aprovados; suíte ampliada para verificar a versão Alembic.
-- Workflow `API tests` ativo em pushes e pull requests que alterem a API.
-- Workflow `Web checks` ativo: ESLint e build de produção do Next.js aprovados.
-- Migrations iniciais versionadas com Alembic.
-- Banco legado do MVP só é adotado se tabelas e colunas corresponderem ao modelo conhecido.
-- Workflow de bootstrap executado com sucesso; arquivos temporários de publicação removidos.
+- Docker Compose com PostgreSQL, provisionamento de role de aplicação não-superuser e API.
+- Migrations iniciais versionadas com Alembic; adoção de banco legado exige correspondência de tabelas e colunas.
+- RLS PostgreSQL habilitada e forçada em `survey_projects` e `audit_events`.
+- Contexto de organização é aplicado por transação a partir do JWT e reaplicado após commits.
+- A senha administrativa do PostgreSQL não é enviada ao container da API.
+- CI testa SQLite, PostgreSQL via Docker Compose, role sem superuser e isolamento cross-tenant.
+- Workflow `Web checks`: ESLint e build de produção do Next.js aprovados.
 
 ## Limites conhecidos
 - O repositório ainda não tem deploy publicado.
 - O catálogo de fontes não significa que os dados foram importados.
 - O MVP não está pronto para coleta real de opinião política ou dados pessoais sensíveis.
-- Ainda faltam RLS multi-tenant, MFA, revogação avançada de sessão, CAWI, CATI, aplicativo offline, supervisão de campo e motor estatístico.
-- A migração inicial precisa ser validada pelo CI contra SQLite; PostgreSQL ainda precisa de teste de integração dedicado.
+- RLS ainda não cobre `users` nem todas as futuras tabelas tenant-owned.
+- A role de aplicação ainda possui CREATE no schema para executar Alembic; separar role de migração e runtime antes de produção.
+- Ainda faltam MFA, revogação avançada de sessão, CAWI, CATI, aplicativo offline, supervisão de campo e motor estatístico.
 
 ## Próximas etapas
-1. Confirmar os testes de API após a entrada das migrations.
-2. Testar migração e inicialização com PostgreSQL real.
-3. Implementar testes de isolamento entre organizações e RLS.
+1. Confirmar o pipeline de Compose após a extração do provisionamento para arquivo dedicado.
+2. Estender RLS à tabela de usuários e demais entidades tenant-owned.
+3. Separar privilégios de migração e runtime.
 4. Adicionar autorização por função, MFA e revogação de sessões.
 5. Implementar catálogo de indicadores e ingestão com proveniência.
 6. Projetar coleta presencial, CAWI e CATI com controles metodológicos e de privacidade.
