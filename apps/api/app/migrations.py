@@ -40,7 +40,6 @@ def upgrade_database() -> None:
                 f"Colunas divergentes: {mismatched_columns}."
             )
 
-        command.stamp(config, "head")
-        return
+        command.stamp(config, "0001_initial")
 
     command.upgrade(config, "head")
