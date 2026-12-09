@@ -62,7 +62,12 @@ jobs:
           JWT_EXPIRE_MINUTES=480
           EOF
       - name: Start PostgreSQL, provision app role, and start API
-        run: docker compose up --build -d db api
+        run: |
+          docker compose up --build -d db api || {
+            docker compose ps
+            docker compose logs db db-setup api
+            exit 1
+          }
       - name: Wait for API health
         run: |
           for attempt in $(seq 1 30); do
