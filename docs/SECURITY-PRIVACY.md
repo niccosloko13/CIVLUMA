@@ -9,6 +9,8 @@ Este documento define requisitos; não declara conformidade concluída.
 - Sessão mantida no sessionStorage do navegador.
 - Rotas da API de negócio exigem token.
 - Organização do usuário vinculada aos projetos de pesquisa.
+- Histórico de schema versionado com Alembic.
+- Adoção de banco legado condicionada à conferência de tabelas e colunas esperadas.
 
 ## Pendente antes de produção
 - MFA para usuários privilegiados.
@@ -19,6 +21,7 @@ Este documento define requisitos; não declara conformidade concluída.
 - Gestão de segredos e rotação de chaves.
 - Backups criptografados e teste de restauração.
 - Monitoramento, resposta a incidentes e revisão independente.
+- Política de autorização por função para operações administrativas.
 
 ## Dados sensíveis
 Opinião política é dado pessoal sensível na LGPD. Antes de qualquer coleta real, definir controlador e operador, finalidade, base legal, minimização, retenção, aviso de privacidade, controles de acesso e avaliação jurídica. Não associar respostas a cadastro identificável de moradores.
