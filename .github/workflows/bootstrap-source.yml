@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - "civluma-source-bootstrap.zip"
+      - "civluma-source.part3"
 
 permissions:
   contents: write
@@ -18,12 +18,15 @@ jobs:
         with:
           persist-credentials: true
 
-      - name: Extract project source
+      - name: Reassemble and extract project source
         run: |
+          cat civluma-source.part1 civluma-source.part2 civluma-source.part3 > /tmp/civluma-source.tar.gz.b64
+          base64 --decode /tmp/civluma-source.tar.gz.b64 > /tmp/civluma-source.tar.gz
           mkdir -p /tmp/civluma-source
-          unzip -q civluma-source-bootstrap.zip -d /tmp/civluma-source
+          tar -xzf /tmp/civluma-source.tar.gz -C /tmp/civluma-source
           cp -a /tmp/civluma-source/. .
-          rm -rf /tmp/civluma-source civluma-source-bootstrap.zip
+          rm -rf /tmp/civluma-source /tmp/civluma-source.tar.gz /tmp/civluma-source.tar.gz.b64
+          rm -f civluma-source.part1 civluma-source.part2 civluma-source.part3
 
       - name: Set up Python
         uses: actions/setup-python@v5
