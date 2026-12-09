@@ -4,6 +4,8 @@ import os
 import tempfile
 import unittest
 
+from sqlalchemy import text
+
 _DB_FILE = tempfile.NamedTemporaryFile(prefix="civluma-test-", suffix=".sqlite3", delete=False)
 _DB_FILE.close()
 os.environ["DATABASE_URL"] = f"sqlite:///{_DB_FILE.name}"
@@ -13,6 +15,7 @@ os.environ["BOOTSTRAP_ADMIN_PASSWORD"] = "Test-Password-For-CIVLUMA-123!"
 os.environ["BOOTSTRAP_ORG_NAME"] = "CIVLUMA Test"
 
 from fastapi.testclient import TestClient  # noqa: E402
+from app.db import engine  # noqa: E402
 from app.main import app  # noqa: E402
 
 
@@ -42,6 +45,11 @@ class CivlumaApiSmokeTests(unittest.TestCase):
         response = self.client.get("/health")
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()["database"], "connected")
+
+    def test_schema_is_managed_by_alembic(self):
+        with engine.connect() as connection:
+            version = connection.execute(text("SELECT version_num FROM alembic_version")).scalar_one()
+        self.assertEqual(version, "0001_initial")
 
     def test_protected_routes_reject_anonymous_requests(self):
         response = self.client.get("/api/v1/sources")
