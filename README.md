@@ -15,8 +15,9 @@
 - Cadastro do município piloto.
 - Registro de eventos administrativos básicos.
 - PostgreSQL via Docker Compose e SQLite para testes locais da API.
+- Migrations versionadas com Alembic, aplicadas na inicialização da API.
 - Interface responsiva com identidade CIVLUMA azul-marinho, branco e prata.
-- Testes de fumaça da API e workflow de CI no GitHub Actions.
+- Testes automatizados da API e pipelines de CI para API, lint e build web.
 
 ## O que ainda não está pronto
 
@@ -62,6 +63,8 @@ O script cria `.env` local, gera uma senha administrativa aleatória, sobe Postg
 docker compose up --build -d db api
 ```
 
+A API aplica automaticamente as migrations pendentes antes de inicializar os dados de referência.
+
 API: http://localhost:8000  
 OpenAPI: http://localhost:8000/docs  
 Health: http://localhost:8000/health
@@ -78,25 +81,26 @@ Frontend: http://localhost:3000
 
 ## Primeiro acesso
 
-O primeiro administrador é criado na inicialização somente quando as três variáveis abaixo estiverem configuradas:
+O primeiro administrador é criado na inicialização somente quando as variáveis abaixo estiverem configuradas:
 
 - `BOOTSTRAP_ADMIN_EMAIL`
 - `BOOTSTRAP_ADMIN_PASSWORD`
 - `BOOTSTRAP_ORG_NAME`
+- `JWT_SECRET` com pelo menos 32 caracteres
 
 Se o administrador já existir, a senha não será sobrescrita automaticamente.
 
 ## Estrutura
 
 ```text
-apps/api/       FastAPI + SQLAlchemy + autenticação
+apps/api/       FastAPI + SQLAlchemy + Alembic + autenticação
 apps/web/       Next.js + interface CIVLUMA
-infra/db/       SQL de referência
+infra/db/       notas de inicialização do banco
 docs/           produto, arquitetura, segurança e roadmap
 .github/        automação de testes
 ```
 
-## Testes
+## Testes da API
 
 ```bash
 cd apps/api
@@ -104,9 +108,7 @@ python -m pip install -r requirements-dev.txt
 python -m unittest discover -s tests -v
 ```
 
-O workflow `API tests` executa os testes de fumaça em pushes e pull requests que alterem a API.
-
-Validação do frontend:
+## Validação do frontend
 
 ```bash
 cd apps/web
@@ -115,10 +117,12 @@ npm run lint
 npm run build
 ```
 
+O GitHub Actions executa os testes da API e as verificações de lint/build do frontend em pushes e pull requests relevantes.
+
 ## Próximas etapas
 
-1. Revisão de segurança e autenticação.
-2. Implementar migrations e RLS multi-tenant.
-3. Implementar CRUD de fontes e indicadores com proveniência.
-4. Construir CAWI e aplicativo Android offline.
-5. Construir auditoria de campo e processamento estatístico.
+1. Testes de isolamento entre organizações e RLS no PostgreSQL.
+2. MFA, revogação de sessão e autorização por função.
+3. CRUD de fontes e indicadores com proveniência.
+4. Coleta CAWI e aplicativo Android offline.
+5. Supervisão de campo e processamento estatístico.
