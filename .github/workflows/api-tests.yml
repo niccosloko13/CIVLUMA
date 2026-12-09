@@ -35,12 +35,12 @@ jobs:
         image: postgres:16-alpine
         env:
           POSTGRES_DB: civluma_test
-          POSTGRES_USER: civluma
-          POSTGRES_PASSWORD: civluma_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U civluma -d civluma_test"
+          --health-cmd "pg_isready -U postgres -d civluma_test"
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
@@ -48,7 +48,7 @@ jobs:
       run:
         working-directory: apps/api
     env:
-      DATABASE_URL: postgresql+psycopg://civluma:civluma_test@localhost:5432/civluma_test
+      DATABASE_URL: postgresql+psycopg://civluma_app:civluma_test@localhost:5432/civluma_test
       JWT_SECRET: civluma-ci-postgres-secret-at-least-32-characters
       BOOTSTRAP_ADMIN_EMAIL: admin@civluma.test
       BOOTSTRAP_ADMIN_PASSWORD: Test-Password-For-CIVLUMA-123!
@@ -62,5 +62,10 @@ jobs:
           cache-dependency-path: apps/api/requirements*.txt
       - name: Install dependencies
         run: pip install -r requirements-dev.txt
+      - name: Create least-privilege PostgreSQL application role
+        run: |
+          PGPASSWORD=postgres psql -h localhost -U postgres -d civluma_test -v ON_ERROR_STOP=1 -c "CREATE ROLE civluma_app LOGIN PASSWORD 'civluma_test';"
+          PGPASSWORD=postgres psql -h localhost -U postgres -d civluma_test -v ON_ERROR_STOP=1 -c "GRANT CONNECT ON DATABASE civluma_test TO civluma_app;"
+          PGPASSWORD=postgres psql -h localhost -U postgres -d civluma_test -v ON_ERROR_STOP=1 -c "GRANT USAGE, CREATE ON SCHEMA public TO civluma_app;"
       - name: Run PostgreSQL migration integration test
         run: python -m unittest discover -s tests -p 'test_postgres_migration.py' -v
