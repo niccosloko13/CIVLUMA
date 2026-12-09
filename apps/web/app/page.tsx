@@ -1,188 +1,120 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
-import type { FormEvent } from "react";
+import { useState } from "react";
 import {
-  Activity, ArrowUpRight, BarChart3, BookOpen, Building2, CheckCircle2,
-  ClipboardList, Database, FileText, Globe2, LogOut, MapPinned, Menu,
-  Plus, RefreshCw, ShieldCheck, Users, X, LockKeyhole, Search, ExternalLink,
+  ArrowDownRight, ArrowRight, ArrowUpRight, BarChart3, Building2, Check,
+  ChevronRight, ClipboardList, Database, Fingerprint, Globe2, Layers3,
+  LockKeyhole, MapPin, MapPinned, Menu, MonitorCheck, ScanSearch,
+  ShieldCheck, Users, X
 } from "lucide-react";
+import "./presentation.css";
 
-type User = { id: string; email: string; role: string; organization_id: string };
-type Summary = { municipality: string; municipality_code: string; surveys: number; catalogued_sources: number; active_interviewers: number | null; validated_responses: number | null; data_ingestion_status: string };
-type Survey = { id: string; title: string; purpose: string; target_population: string; methodology_status: string; collection_modes: string[]; created_at: string; municipality_name: string };
-type Source = { id: string; name: string; institution: string; category: string; url: string; description: string; integration_status: string };
+type Pane = "visao" | "pesquisa" | "fontes";
+const modules = [
+  { id: "observatorio", number: "01", title: "Observatório municipal", subtitle: "Dados públicos, despesas, contratos e indicadores com rastreabilidade.", Icon: Building2, state: "FUNDAÇÃO" },
+  { id: "pesquisas", number: "02", title: "Pesquisa multimodo", subtitle: "Operações presenciais, digitais e telefônicas em uma estrutura única.", Icon: ClipboardList, state: "EM DESENVOLVIMENTO" },
+  { id: "territorio", number: "03", title: "Inteligência territorial", subtitle: "Leituras geográficas, regiões e comparações entre municípios.", Icon: MapPinned, state: "PLANEJADO" },
+  { id: "governanca", number: "04", title: "Governança de dados", subtitle: "Fontes verificáveis, acesso segregado e registros de auditoria.", Icon: ShieldCheck, state: "FUNDAÇÃO" }
+] as const;
 
-const API = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000";
-
-async function request<T>(path: string, token: string, init: RequestInit = {}): Promise<T> {
-  const headers = new Headers(init.headers);
-  headers.set("Content-Type", "application/json");
-  headers.set("Authorization", `Bearer ${token}`);
-  const response = await fetch(`${API}${path}`, {
-    ...init,
-    headers,
-    cache: "no-store",
-  });
-  if (!response.ok) {
-    const body = await response.json().catch(() => ({}));
-    throw new Error(body.detail || `Falha na solicitação (${response.status})`);
-  }
-  return response.json();
+function Logo() {
+  return <div className="pr-logo">
+    <span className="pr-logo-mark"><span>C</span></span>
+    <span className="pr-logo-word"><strong>CIVLUMA</strong><small>INTELIGÊNCIA PÚBLICA</small></span>
+  </div>;
 }
 
-const nav = [
-  { id: "overview", label: "Visão geral", icon: Activity },
-  { id: "surveys", label: "Pesquisas", icon: ClipboardList },
-  { id: "sources", label: "Fontes de dados", icon: Database },
-  { id: "fieldwork", label: "Operação de campo", icon: Users },
-  { id: "territory", label: "Território", icon: MapPinned },
-  { id: "reports", label: "Relatórios", icon: FileText },
-];
+function DemoPanel() {
+  const [pane, setPane] = useState<Pane>("visao");
+  return <div className="pr-demo">
+    <div className="pr-demo-head">
+      <span className="pr-mini-logo">C</span><span className="pr-demo-headname">CIVLUMA <span>/</span> PLATAFORMA</span>
+      <span className="pr-demo-status"><span/> VISUALIZAÇÃO CONCEITUAL</span>
+    </div>
+    <div className="pr-demo-body">
+      <div className="pr-demo-side">
+        {([{id:"visao",name:"Visão geral",Icon:Layers3},{id:"pesquisa",name:"Pesquisas",Icon:ClipboardList},{id:"fontes",name:"Fontes oficiais",Icon:Database}] as const).map(tab => {
+          const Icon = tab.Icon;
+          return <button key={tab.id} onClick={() => setPane(tab.id)} aria-pressed={pane===tab.id} className={pane===tab.id?"pr-demo-tab active":"pr-demo-tab"}><Icon size={14}/><span>{tab.name}</span></button>;
+        })}
+      </div>
+      <div className="pr-demo-content">
+        <div className="pr-demo-kicker">SÃO BERNARDO DO CAMPO · SP</div>
+        {pane==="visao" && <>
+          <div className="pr-demo-title">Panorama municipal <span>↗</span></div>
+          <p className="pr-demo-description">Estrutura pronta para receber indicadores verificados.</p>
+          <div className="pr-demo-stats">
+            {[["MUNICÍPIO PILOTO","01"],["PESQUISAS REALIZADAS","—"],["INDICADORES IMPORTADOS","—"]].map((s) => <div key={s[0]}><small>{s[0]}</small><strong>{s[1]}</strong></div>)}
+          </div>
+          <div className="pr-demo-graph">
+            <div className="pr-demo-charttitle">Painel de séries temporais <span>Aguardando fonte oficial</span></div>
+            <div className="pr-demo-empty-graph"><BarChart3 size={26}/><span>Os gráficos aparecem após a integração e validação dos dados</span></div>
+          </div>
+        </>}
+        {pane==="pesquisa" && <>
+          <div className="pr-demo-title">Instituto de pesquisa <span>↗</span></div>
+          <p className="pr-demo-description">Fluxo desenhado para pesquisa presencial e internet.</p>
+          <div className="pr-demo-steps">
+            {[["01","Desenho amostral","População, método e quotas"],["02","Coleta multimodo","Campo e formulário digital"],["03","Auditoria","Validação antes da análise"]].map(s=><div key={s[0]}><i>{s[0]}</i><span><strong>{s[1]}</strong><small>{s[2]}</small></span><Check size={14}/></div>)}
+          </div>
+          <p className="pr-demo-disclaimer">Fluxo planejado · Coleta de campo ainda não disponível</p>
+        </>}
+        {pane==="fontes" && <>
+          <div className="pr-demo-title">Catálogo de fontes <span>↗</span></div>
+          <p className="pr-demo-description">Referências institucionais para integração posterior.</p>
+          <div className="pr-demo-sources">{[["IBGE","Demografia e indicadores"],["TCE-SP","Gestão e contas públicas"],["PNCP","Contratações públicas"],["TSE","Histórico eleitoral"]].map(s=><div key={s[0]}><Database size={16}/><span><strong>{s[0]}</strong><small>{s[1]}</small></span><span className="pr-source-label">CATALOGADO</span></div>)}</div>
+        </>}
+      </div>
+    </div>
+    <div className="pr-demo-footer"><span><LockKeyhole size={12}/> Prévia sem dados pessoais</span><span>PROTÓTIPO INSTITUCIONAL 01 / 2026</span></div>
+  </div>;
+}
 
-export default function Home() {
-  const [token, setToken] = useState("");
-  const [user, setUser] = useState<User | null>(null);
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [summary, setSummary] = useState<Summary | null>(null);
-  const [surveys, setSurveys] = useState<Survey[]>([]);
-  const [sources, setSources] = useState<Source[]>([]);
-  const [active, setActive] = useState("overview");
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
-  const [showNewSurvey, setShowNewSurvey] = useState(false);
-  const [mobileNav, setMobileNav] = useState(false);
-  const [query, setQuery] = useState("");
-  const [surveyForm, setSurveyForm] = useState({ title: "", purpose: "", target_population: "", face_to_face: true, online: true, telephone: false });
-
-  const loadData = useCallback(async (authToken: string) => {
-    setLoading(true); setError("");
-    try {
-      const [me, stats, projectRows, sourceRows] = await Promise.all([
-        request<User>("/api/v1/auth/me", authToken),
-        request<Summary>("/api/v1/dashboard/summary", authToken),
-        request<Survey[]>("/api/v1/surveys", authToken),
-        request<Source[]>("/api/v1/sources", authToken),
-      ]);
-      setUser(me); setSummary(stats); setSurveys(projectRows); setSources(sourceRows);
-    } catch (err) {
-      const message = err instanceof Error ? err.message : "Não foi possível carregar o sistema";
-      setError(message);
-      if (message.includes("Sessão") || message.includes("Autenticação")) { sessionStorage.removeItem("civluma_token"); setToken(""); setUser(null); }
-    } finally { setLoading(false); }
-  }, []);
-
-  useEffect(() => {
-    const saved = sessionStorage.getItem("civluma_token");
-    if (saved) setToken(saved);
-  }, []);
-  useEffect(() => { if (token) loadData(token); }, [token, loadData]);
-
-  async function signIn(event: FormEvent) {
-    event.preventDefault(); setLoading(true); setError("");
-    try {
-      const response = await fetch(`${API}/api/v1/auth/login`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, password }) });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.detail || "Não foi possível entrar");
-      sessionStorage.setItem("civluma_token", data.access_token);
-      setToken(data.access_token); setPassword("");
-    } catch (err) { setError(err instanceof Error ? err.message : "Erro de autenticação"); }
-    finally { setLoading(false); }
-  }
-
-  function signOut() { sessionStorage.removeItem("civluma_token"); setToken(""); setUser(null); setSummary(null); }
-
-  async function createSurvey(event: FormEvent) {
-    event.preventDefault(); if (!token) return;
-    const modes = [surveyForm.face_to_face && "face_to_face", surveyForm.online && "online", surveyForm.telephone && "telephone"].filter(Boolean) as string[];
-    if (!modes.length) { setError("Selecione pelo menos uma modalidade de coleta."); return; }
-    try {
-      await request<Survey>("/api/v1/surveys", token, { method: "POST", body: JSON.stringify({ title: surveyForm.title, purpose: surveyForm.purpose, target_population: surveyForm.target_population, collection_modes: modes }) });
-      setSurveyForm({ title: "", purpose: "", target_population: "", face_to_face: true, online: true, telephone: false });
-      setShowNewSurvey(false); setNotice("Projeto de pesquisa cadastrado."); await loadData(token);
-    } catch (err) { setError(err instanceof Error ? err.message : "Não foi possível cadastrar a pesquisa"); }
-  }
-
-  const filteredSurveys = useMemo(() => surveys.filter(s => `${s.title} ${s.purpose}`.toLowerCase().includes(query.toLowerCase())), [surveys, query]);
-
-  if (!token || !user) {
-    return <main className="login-shell">
-      <div className="login-brand"><div className="brand-symbol">C</div><div><div className="brand-name">CIVLUMA</div><div className="brand-sub">INTELIGÊNCIA PÚBLICA</div></div></div>
-      <section className="login-card">
-        <div className="login-icon"><LockKeyhole size={22}/></div>
-        <div className="eyebrow">AMBIENTE INSTITUCIONAL</div>
-        <h1>Acesse sua plataforma</h1>
-        <p>Entre com suas credenciais administrativas para acessar o CIVLUMA.</p>
-        <form onSubmit={signIn} className="login-form">
-          <label>E-mail institucional<input type="email" autoComplete="username" value={email} onChange={e => setEmail(e.target.value)} placeholder="admin@empresa.com.br" required/></label>
-          <label>Senha<input type="password" autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} placeholder="Sua senha" required/></label>
-          {error && <div className="error-box">{error}</div>}
-          <button className="primary-button" disabled={loading}>{loading ? "Verificando..." : "Entrar na plataforma"}</button>
-        </form>
-        <div className="login-foot"><ShieldCheck size={14}/> Acesso protegido · CIVLUMA 0.2.1</div>
-      </section>
-      <div className="login-bottom">INTELIGÊNCIA PARA COMPREENDER CIDADES</div>
-    </main>;
-  }
-
-  return <main className="app-shell">
-    <aside className={`sidebar ${mobileNav ? "open" : ""}`}>
-      <div className="brand-row"><div className="brand-symbol">C</div><div><div className="brand-name">CIVLUMA</div><div className="brand-sub">INTELIGÊNCIA PÚBLICA</div></div><button className="mobile-close" onClick={() => setMobileNav(false)} aria-label="Fechar menu"><X size={18}/></button></div>
-      <div className="workspace-label">ESPAÇO DE TRABALHO</div>
-      <div className="workspace-card"><div className="workspace-icon"><Building2 size={17}/></div><div><strong>São Bernardo do Campo</strong><span>Município piloto · SP</span></div></div>
-      <div className="nav-caption">PLATAFORMA</div>
-      <nav className="navigation">{nav.map(item => { const Icon = item.icon; return <button key={item.id} className={`nav-item ${active === item.id ? "active" : ""}`} onClick={() => { setActive(item.id); setMobileNav(false); setError(""); setNotice(""); }}><Icon size={17}/>{item.label}{item.id === "surveys" && surveys.length > 0 && <span className="nav-count">{surveys.length}</span>}</button>; })}</nav>
-      <div className="sidebar-bottom"><div className="secure-status"><span className="secure-dot"/> Ambiente conectado</div><div className="sidebar-user"><div className="avatar">{user.email.slice(0,1).toUpperCase()}</div><div className="user-data"><strong>{user.email}</strong><span>Administrador</span></div><button className="icon-button logout" onClick={signOut} title="Sair"><LogOut size={16}/></button></div></div>
-    </aside>
-    {mobileNav && <button className="scrim" onClick={() => setMobileNav(false)} aria-label="Fechar menu"/>}
-    <section className="main-area">
-      <header className="topbar"><div className="heading-group"><button className="mobile-menu" onClick={() => setMobileNav(true)} aria-label="Abrir menu"><Menu size={20}/></button><div><div className="eyebrow">CENTRAL DE INTELIGÊNCIA MUNICIPAL</div><h1>{nav.find(x => x.id === active)?.label || "Visão geral"}</h1></div></div><div className="top-actions"><span className="top-city"><MapPinned size={14}/> SÃO BERNARDO DO CAMPO · SP</span><button className="icon-button" onClick={() => loadData(token)} title="Atualizar"><RefreshCw size={16}/></button></div></header>
-      {error && <div className="alert error-box"><span>{error}</span><button onClick={() => setError("")}><X size={15}/></button></div>}
-      {notice && <div className="alert success-box"><CheckCircle2 size={16}/><span>{notice}</span><button onClick={() => setNotice("")}><X size={15}/></button></div>}
-
-      {active === "overview" && <>
-        <section className="hero-panel"><div><div className="hero-kicker">MUNICÍPIO PILOTO · CÓDIGO IBGE 3548708</div><h2>São Bernardo do Campo</h2><p>Dados, pesquisas e indicadores organizados em um só lugar.</p></div><div className="hero-emblem"><Building2 size={27}/><span>SÃO PAULO<br/>BRASIL</span></div></section>
-        <section className="metric-grid">
-          <article className="metric-card"><span className="metric-label">Projetos de pesquisa</span><strong>{summary?.surveys ?? "—"}</strong><span className="metric-note">Cadastrados nesta organização</span></article>
-          <article className="metric-card"><span className="metric-label">Fontes catalogadas</span><strong>{summary?.catalogued_sources ?? "—"}</strong><span className="metric-note">Integrações ainda não ativadas</span></article>
-          <article className="metric-card"><span className="metric-label">Entrevistadores ativos</span><strong>{summary?.active_interviewers ?? "—"}</strong><span className="metric-note">Módulo de campo em construção</span></article>
-          <article className="metric-card"><span className="metric-label">Respostas validadas</span><strong>{summary?.validated_responses ?? "—"}</strong><span className="metric-note">Coleta ainda não iniciada</span></article>
-        </section>
-        <div className="section-title"><div><h3>Módulos da CIVLUMA</h3><p>Estrutura operacional da plataforma</p></div><span className="version-tag">VERSÃO 0.2.1 · MVP</span></div>
-        <section className="module-grid">{[
-          [Building2,"Observatório municipal","Orçamento, contratos, obras e serviços públicos.","Fundação"],
-          [ClipboardList,"Instituto de pesquisa","Projetos, questionários, amostras e metodologia.","Ativo: cadastro"],
-          [MapPinned,"Inteligência territorial","Bairros, regiões e indicadores geográficos.","Planejado"],
-          [BarChart3,"Cenário eleitoral","Dados oficiais, histórico e pesquisas documentadas.","Planejado"],
-          [FileText,"Relatórios","Estudos rastreáveis com fontes e períodos.","Planejado"],
-          [ShieldCheck,"Auditoria e segurança","Permissões, trilhas de auditoria e qualidade.","Fundação"],
-        ].map(([Icon,title,desc,status]) => { const I = Icon as typeof Activity; return <article className="module-card" key={title as string}><div className="module-top"><div className="module-icon"><I size={19}/></div><span className="module-status">{status as string}</span></div><h4>{title as string}</h4><p>{desc as string}</p></article>; })}</section>
-        <section className="integrity-note"><ShieldCheck size={19}/><div><strong>Integridade dos dados</strong><p>Não há indicadores municipais importados nem resultados de pesquisa fictícios. Os números exibidos vêm do banco de dados operacional.</p></div></section>
-      </>}
-
-      {active === "surveys" && <>
-        <div className="page-intro"><div><h2>Projetos de pesquisa</h2><p>Cadastre e organize pesquisas presenciais, digitais e telefônicas.</p></div><button className="primary-button compact" onClick={() => setShowNewSurvey(true)}><Plus size={16}/> Nova pesquisa</button></div>
-        <div className="toolbar"><div className="search-box"><Search size={16}/><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Buscar projetos..."/></div><span className="result-count">{filteredSurveys.length} projeto(s)</span></div>
-        {filteredSurveys.length ? <div className="table-wrap"><table><thead><tr><th>PROJETO</th><th>POPULAÇÃO-ALVO</th><th>COLETA</th><th>STATUS</th></tr></thead><tbody>{filteredSurveys.map(s => <tr key={s.id}><td><strong>{s.title}</strong><small>{s.municipality_name} · {new Date(s.created_at).toLocaleDateString("pt-BR")}</small></td><td>{s.target_population}</td><td><div className="mode-tags">{s.collection_modes.map(m => <span key={m}>{m === "face_to_face" ? "Presencial" : m === "online" ? "Internet" : "Telefone"}</span>)}</div></td><td><span className="status-pill">{s.methodology_status === "draft" ? "Rascunho" : s.methodology_status}</span></td></tr>)}</tbody></table></div> : <div className="empty-state"><div className="empty-icon"><ClipboardList size={24}/></div><h3>Nenhum projeto cadastrado</h3><p>Crie o primeiro projeto de pesquisa da CIVLUMA. A coleta só será habilitada após aprovação metodológica e jurídica.</p><button className="secondary-button" onClick={() => setShowNewSurvey(true)}><Plus size={15}/> Cadastrar projeto</button></div>}
-      </>}
-
-      {active === "sources" && <>
-        <div className="page-intro"><div><h2>Catálogo de fontes</h2><p>Fontes públicas selecionadas para futuras integrações.</p></div><span className="version-tag">{sources.length} FONTES NO CATÁLOGO</span></div>
-        <div className="source-grid">{sources.map(s => <article className="source-card" key={s.id}><div className="source-top"><div className="source-icon"><Globe2 size={19}/></div><span className="status-pill">Catalogada</span></div><h3>{s.name}</h3><div className="source-institution">{s.institution}</div><p>{s.description}</p><a href={s.url} target="_blank" rel="noreferrer">Abrir fonte oficial <ExternalLink size={13}/></a></article>)}</div>
-        <div className="integrity-note"><Database size={18}/><div><strong>Catálogo não significa integração</strong><p>Essas fontes estão cadastradas para planejamento. Nenhum dado foi extraído ou sincronizado automaticamente nesta versão.</p></div></div>
-      </>}
-
-      {active === "fieldwork" && <><div className="page-intro"><div><h2>Operação de campo</h2><p>Estrutura para entrevistas presenciais e coleta digital.</p></div><span className="version-tag">PRÓXIMA FASE</span></div><div className="roadmap-panel"><div className="roadmap-icon"><Users size={24}/></div><h3>Coleta multimodo em desenvolvimento</h3><p>O próximo módulo terá aplicativo Android com funcionamento offline, atribuição de equipes, sincronização segura e painel de supervisão.</p><div className="roadmap-list"><span><CheckCircle2 size={15}/> Cadastro de projetos de pesquisa</span><span><CheckCircle2 size={15}/> Registro de modalidade presencial e online</span><span><Activity size={15}/> Aplicativo offline e sincronização — pendente</span><span><Activity size={15}/> Auditoria de entrevistas — pendente</span></div></div></>}
-
-      {active === "territory" && <><div className="page-intro"><div><h2>Inteligência territorial</h2><p>Estrutura geográfica para organizar indicadores municipais.</p></div><span className="version-tag">PRÓXIMA FASE</span></div><div className="roadmap-panel"><div className="roadmap-icon"><MapPinned size={24}/></div><h3>Base territorial ainda não importada</h3><p>O módulo será conectado a setores censitários e limites geográficos oficiais. Nenhum mapa de indicadores será exibido até que existam dados validados.</p></div></>}
-
-      {active === "reports" && <><div className="page-intro"><div><h2>Relatórios</h2><p>Documentos técnicos e resultados com rastreabilidade.</p></div><span className="version-tag">PRÓXIMA FASE</span></div><div className="roadmap-panel"><div className="roadmap-icon"><BookOpen size={24}/></div><h3>Central de relatórios</h3><p>Os relatórios serão habilitados após a integração das fontes e a implementação do fluxo de revisão técnica. Cada afirmação deverá apontar para sua evidência.</p></div></>}
-
-      <footer className="page-footer"><span>CIVLUMA · INTELIGÊNCIA PÚBLICA</span><span>Ambiente de desenvolvimento · 0.2.1</span></footer>
+export default function PresentationHome() {
+  const [mobile, setMobile] = useState(false);
+  return <main className="pr-site">
+    <header className="pr-header"><div className="pr-container pr-header-inner">
+      <a href="#" aria-label="CIVLUMA início"><Logo/></a>
+      <nav className={mobile?"pr-nav mobile-open":"pr-nav"} aria-label="Navegação"><a href="#plataforma" onClick={()=>setMobile(false)}>A plataforma</a><a href="#metodologia" onClick={()=>setMobile(false)}>Metodologia</a><a href="#expansao" onClick={()=>setMobile(false)}>Expansão</a></nav>
+      <a className="pr-header-cta" href="#plataforma">Explorar a visão <ArrowUpRight size={16}/></a>
+      <button aria-label={mobile?"Fechar menu":"Abrir menu"} aria-expanded={mobile} className="pr-hamburger" onClick={()=>setMobile(!mobile)}>{mobile?<X size={22}/>:<Menu size={22}/>}</button>
+    </div></header>
+    <section className="pr-hero">
+      <div className="pr-hero-orbit pr-orbit1"/><div className="pr-hero-orbit pr-orbit2"/>
+      <div className="pr-container pr-hero-inner">
+        <div className="pr-hero-copy">
+          <span className="pr-eyebrow"><span className="pr-eyebrow-line"/> CIVLUMA — VISÃO INSTITUCIONAL</span>
+          <h1>Entender uma cidade.<br/><em>Transformar informação</em><br/>em inteligência.</h1>
+          <p>Uma nova infraestrutura de pesquisa, dados e análise municipal. Desenvolvida para enxergar a realidade das cidades com método, profundidade e responsabilidade.</p>
+          <div className="pr-hero-actions"><a className="pr-button-light" href="#plataforma">Conhecer a plataforma <ArrowUpRight size={18}/></a><a className="pr-text-link" href="#metodologia">Nossa metodologia <ChevronRight size={17}/></a></div>
+          <div className="pr-hero-bottom"><span>01 — MUNICÍPIO PILOTO</span><strong>SÃO BERNARDO DO CAMPO <span>· SP</span></strong></div>
+        </div>
+        <div className="pr-hero-visual" aria-hidden="true"><div className="pr-hero-shape"><div className="pr-hero-shape-middle"><span>C</span></div></div><div className="pr-hero-visual-label">PESQUISA <b>•</b> DADOS <b>•</b> ANÁLISE</div></div>
+      </div>
     </section>
+    <div className="pr-strip"><div className="pr-container pr-strip-inner"><span>INTELIGÊNCIA MUNICIPAL</span><span>RIGOR METODOLÓGICO</span><span>TECNOLOGIA PRÓPRIA</span><span>VISÃO NACIONAL</span></div></div>
 
-    {showNewSurvey && <div className="modal-backdrop" role="presentation" onMouseDown={e => { if (e.target === e.currentTarget) setShowNewSurvey(false); }}><section className="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div className="modal-head"><div><div className="eyebrow">INSTITUTO DE PESQUISA</div><h2 id="modal-title">Novo projeto</h2></div><button className="icon-button" onClick={() => setShowNewSurvey(false)} aria-label="Fechar"><X size={18}/></button></div><form className="survey-form" onSubmit={createSurvey}><label>Nome do projeto<input required minLength={3} value={surveyForm.title} onChange={e => setSurveyForm({...surveyForm,title:e.target.value})} placeholder="Ex. Retrato de São Bernardo — Edição 01"/></label><label>Objetivo da pesquisa<textarea required minLength={5} value={surveyForm.purpose} onChange={e => setSurveyForm({...surveyForm,purpose:e.target.value})} placeholder="Descreva o que a pesquisa pretende medir..." rows={3}/></label><label>População-alvo<input required minLength={3} value={surveyForm.target_population} onChange={e => setSurveyForm({...surveyForm,target_population:e.target.value})} placeholder="Ex. Residentes com 16 anos ou mais"/></label><fieldset><legend>Modalidades previstas</legend><label className="check-row"><input type="checkbox" checked={surveyForm.face_to_face} onChange={e => setSurveyForm({...surveyForm,face_to_face:e.target.checked})}/> Presencial (F2F)</label><label className="check-row"><input type="checkbox" checked={surveyForm.online} onChange={e => setSurveyForm({...surveyForm,online:e.target.checked})}/> Internet (CAWI)</label><label className="check-row"><input type="checkbox" checked={surveyForm.telephone} onChange={e => setSurveyForm({...surveyForm,telephone:e.target.checked})}/> Telefone (CATI)</label></fieldset><div className="form-disclaimer"><ShieldCheck size={16}/> O cadastro cria somente um projeto em rascunho. Não inicia coleta nem define representatividade estatística.</div><div className="modal-actions"><button type="button" className="secondary-button" onClick={() => setShowNewSurvey(false)}>Cancelar</button><button className="primary-button" disabled={loading}>Salvar projeto</button></div></form></section></div>}
+    <section className="pr-section pr-platform" id="plataforma"><div className="pr-container">
+      <div className="pr-section-heading"><div><span className="pr-overline">01 / PRODUTO</span><h2>Uma plataforma.<br/><span>Várias dimensões da cidade.</span></h2></div><p>Um ambiente de trabalho para integrar pesquisas, indicadores e informações oficiais sem perder a origem de cada dado.</p></div>
+      <div className="pr-platform-layout"><DemoPanel/><aside className="pr-platform-aside"><div className="pr-side-line"/><span className="pr-overline">PLATAFORMA CIVLUMA</span><h3>Clareza para decisões complexas.</h3><p>Dados auditáveis, informação organizada por município e instrumentos de pesquisa projetados para operar tanto no campo quanto na internet.</p><div className="pr-side-features"><div><Fingerprint size={18}/><span>Rastreabilidade<br/>de informações</span></div><div><MonitorCheck size={18}/><span>Ambiente modular<br/>e expansível</span></div><div><ShieldCheck size={18}/><span>Governança e<br/>controle de acesso</span></div></div><span className="pr-proto-pill">Demonstração conceitual, não resultados de pesquisa</span></aside></div>
+    </div></section>
+
+    <section className="pr-section pr-modules"><div className="pr-container">
+      <div className="pr-section-heading"><div><span className="pr-overline">02 / ARQUITETURA</span><h2>Quatro pilares.<br/><span>Uma visão integrada.</span></h2></div><p>O sistema cresce por módulos e mantém uma base comum de dados, identidade e metodologia.</p></div>
+      <div className="pr-module-grid">{modules.map((m)=>{const I=m.Icon; return <article key={m.id} className="pr-module"><div className="pr-module-top"><span>{m.number} / 04</span><I size={24} strokeWidth={1.4}/></div><h3>{m.title}</h3><p>{m.subtitle}</p><div className="pr-module-bottom"><small>{m.state}</small><ArrowUpRight size={16}/></div></article>;})}</div>
+    </div></section>
+
+    <section className="pr-method" id="metodologia"><div className="pr-container pr-method-layout">
+      <div className="pr-method-copy"><span className="pr-overline">03 / METODOLOGIA</span><h2>Pesquisa de verdade.<br/><em>Em campo e na internet.</em></h2><p>Não tratamos uma enquete aberta como retrato estatístico de uma cidade. A CIVLUMA está sendo projetada para planejar amostras, registrar o modo de coleta e auditar entrevistas antes de produzir resultados.</p><a href="#expansao" className="pr-method-link">Conheça a estratégia de expansão <ArrowUpRight size={16}/></a></div>
+      <div className="pr-method-cards">
+        <div><div className="pr-method-icon"><Users size={22}/></div><strong>Presencial</strong><p>Entrevistadores, supervisão, recortes territoriais e validação de campo.</p><small>F2F / PLANEJADO</small></div>
+        <div><div className="pr-method-icon"><Globe2 size={22}/></div><strong>Digital</strong><p>Questionários online, critérios de recrutamento e controles de qualidade.</p><small>CAWI / PLANEJADO</small></div>
+        <div><div className="pr-method-icon"><ScanSearch size={22}/></div><strong>Auditável</strong><p>Metodologia documentada, indicadores verificáveis e revisão humana.</p><small>GOVERNANÇA / EM CONSTRUÇÃO</small></div>
+      </div>
+    </div></section>
+
+    <section className="pr-expansion" id="expansao"><div className="pr-container pr-expansion-inner"><div><span className="pr-overline">04 / VISÃO DE FUTURO</span><h2>Começamos em<br/>São Bernardo.<br/><em>Pensamos no Brasil.</em></h2><p>O primeiro município é nosso laboratório de produto. A arquitetura está sendo organizada para atender outras cidades sem reconstruir a plataforma.</p></div><div className="pr-expansion-graphic"><div className="pr-expansion-ring ring-one"/><div className="pr-expansion-ring ring-two"/><div className="pr-expansion-ring ring-three"/><div className="pr-expansion-center"><MapPin size={21}/><strong>SBC</strong><small>PILOTO</small></div><span className="pr-expansion-annotation annotation-one">ORIGEM / 3548708</span><span className="pr-expansion-annotation annotation-two">EXPANSÃO NACIONAL</span></div></div></section>
+
+    <footer className="pr-footer"><div className="pr-container"><div className="pr-footer-main"><Logo/><div><span>INTELIGÊNCIA PARA COMPREENDER CIDADES.</span><p>Projeto em desenvolvimento · Apresentação institucional do produto</p></div></div><div className="pr-footer-bottom"><span>© 2026 CIVLUMA</span><span>Pesquisa · Dados · Inteligência Pública</span><span>Prévia para sócios — sem dados simulados como fatos</span></div></div></footer>
   </main>;
 }
