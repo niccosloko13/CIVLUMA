@@ -1,2 +1,3 @@
--- CIVLUMA schema v0.2 is created by SQLAlchemy metadata at API startup.
--- Use versioned migrations (Alembic) before production. This file is intentionally inert.
+-- CIVLUMA schema is managed exclusively by Alembic.
+-- API startup applies apps/api/migrations/versions in order.
+-- Keep this Docker init directory free of duplicate schema definitions.
