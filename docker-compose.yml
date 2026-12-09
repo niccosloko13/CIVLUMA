@@ -45,22 +45,29 @@ services:
       ALTER ROLE :"app_user" WITH LOGIN PASSWORD :'app_password'
         NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION;
       GRANT CONNECT ON DATABASE :"db_name" TO :"app_user";
-      REVOKE CREATE ON SCHEMA public FROM PUBLIC;
       GRANT USAGE, CREATE ON SCHEMA public TO :"app_user";
       SELECT format('ALTER TABLE %I.%I OWNER TO %I', schemaname, tablename, :'app_user')
-      FROM pg_tables WHERE schemaname = 'public' \gexec
-      SELECT format('ALTER SEQUENCE %I.%I OWNER TO %I', schemaname, sequencename, :'app_user')
-      FROM pg_sequences WHERE schemaname = 'public' \gexec
+      FROM pg_tables
+      WHERE schemaname = 'public'
+        AND tablename IN (
+          'organizations', 'users', 'municipalities',
+          'data_sources', 'survey_projects', 'audit_events', 'alembic_version'
+        ) \gexec
       SQL
 
   api:
     build: ./apps/api
     container_name: civluma-api
     restart: unless-stopped
-    env_file: .env
     environment:
+      APP_ENV: ${APP_ENV:-development}
       DATABASE_URL: postgresql+psycopg://${APP_DB_USER:-civluma_app}:${APP_DB_PASSWORD:-${POSTGRES_PASSWORD}}@db:5432/${POSTGRES_DB:-municipal_intel}
-      CORS_ORIGINS: http://localhost:3000
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
+      BOOTSTRAP_ORG_NAME: ${BOOTSTRAP_ORG_NAME:-CIVLUMA}
+      BOOTSTRAP_ADMIN_EMAIL: ${BOOTSTRAP_ADMIN_EMAIL:-}
+      BOOTSTRAP_ADMIN_PASSWORD: ${BOOTSTRAP_ADMIN_PASSWORD:-}
+      JWT_SECRET: ${JWT_SECRET:?Defina JWT_SECRET no .env}
+      JWT_EXPIRE_MINUTES: ${JWT_EXPIRE_MINUTES:-480}
     ports:
       - "8000:8000"
     depends_on:
