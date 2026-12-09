@@ -16,18 +16,58 @@ services:
       interval: 5s
       timeout: 5s
       retries: 15
+
+  db-setup:
+    image: postgres:16-alpine
+    container_name: civluma-db-setup
+    restart: "no"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no .env}
+      POSTGRES_ADMIN_USER: ${POSTGRES_USER:-municipal}
+      POSTGRES_DB: ${POSTGRES_DB:-municipal_intel}
+      APP_DB_USER: ${APP_DB_USER:-civluma_app}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:-${POSTGRES_PASSWORD}}
+    entrypoint: ["/bin/sh", "-ec"]
+    command: |
+      if [ "$$APP_DB_USER" = "$$POSTGRES_ADMIN_USER" ]; then
+        echo "APP_DB_USER precisa ser diferente de POSTGRES_USER"
+        exit 1
+      fi
+      psql -h db -U "$$POSTGRES_ADMIN_USER" -d "$$POSTGRES_DB" -v ON_ERROR_STOP=1 \
+        --set=app_user="$$APP_DB_USER" \
+        --set=app_password="$$APP_DB_PASSWORD" \
+        --set=db_name="$$POSTGRES_DB" <<'SQL'
+      SELECT format('CREATE ROLE %I LOGIN', :'app_user')
+      WHERE NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = :'app_user') \gexec
+      ALTER ROLE :"app_user" WITH LOGIN PASSWORD :'app_password'
+        NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION;
+      GRANT CONNECT ON DATABASE :"db_name" TO :"app_user";
+      REVOKE CREATE ON SCHEMA public FROM PUBLIC;
+      GRANT USAGE, CREATE ON SCHEMA public TO :"app_user";
+      SELECT format('ALTER TABLE %I.%I OWNER TO %I', schemaname, tablename, :'app_user')
+      FROM pg_tables WHERE schemaname = 'public' \gexec
+      SELECT format('ALTER SEQUENCE %I.%I OWNER TO %I', schemaname, sequencename, :'app_user')
+      FROM pg_sequences WHERE schemaname = 'public' \gexec
+      SQL
+
   api:
     build: ./apps/api
     container_name: civluma-api
     restart: unless-stopped
     env_file: .env
     environment:
-      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-municipal}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-municipal_intel}
+      DATABASE_URL: postgresql+psycopg://${APP_DB_USER:-civluma_app}:${APP_DB_PASSWORD:-${POSTGRES_PASSWORD}}@db:5432/${POSTGRES_DB:-municipal_intel}
       CORS_ORIGINS: http://localhost:3000
     ports:
       - "8000:8000"
     depends_on:
       db:
         condition: service_healthy
+      db-setup:
+        condition: service_completed_successfully
+
 volumes:
   civluma_pgdata:
