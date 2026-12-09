@@ -9,11 +9,15 @@
 - [x] Catálogo inicial de fontes públicas.
 - [x] Cadastro do município piloto.
 - [x] Migrations iniciais versionadas com Alembic.
-- [x] Testes automatizados de API.
+- [x] Testes automatizados de API em SQLite e PostgreSQL.
 - [x] Lint e build de produção do frontend.
+- [x] RLS inicial em projetos e eventos de auditoria, com teste cross-tenant em role não-superuser.
+- [x] Provisionamento Compose de role de aplicação sem superuser.
+- [ ] RLS na tabela de usuários e em todas as entidades tenant-owned.
+- [ ] Separar role de migração e role de runtime.
 - [ ] Testes de interface ponta a ponta.
-- [ ] MFA e recuperação de senha.
-- [ ] RLS e auditoria formal de isolamento multi-tenant.
+- [ ] MFA, recuperação de senha e revogação de sessão.
+- [ ] Auditoria independente de segurança e privacidade.
 
 ## P1 — Inteligência municipal
 - [ ] Catálogo de indicadores com fonte, unidade, período e proveniência.
