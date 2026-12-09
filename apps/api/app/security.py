@@ -47,9 +47,17 @@ def current_user(
     try:
         payload = jwt.decode(credentials.credentials, settings.jwt_secret, algorithms=["HS256"])
         user_id = payload.get("sub")
+        organization_id = payload.get("org")
     except jwt.PyJWTError:
         raise HTTPException(status_code=401, detail="Sessão inválida ou expirada")
+
+    if not isinstance(user_id, str) or not isinstance(organization_id, str):
+        raise HTTPException(status_code=401, detail="Sessão inválida ou expirada")
+
+    # The SQLAlchemy session listener applies this as a transaction-local
+    # PostgreSQL setting before tenant-owned tables are queried.
+    db.info["organization_id"] = organization_id
     user = db.query(User).filter(User.id == user_id, User.is_active.is_(True)).first()
-    if user is None or user.organization_id != payload.get("org"):
+    if user is None or user.organization_id != organization_id:
         raise HTTPException(status_code=401, detail="Usuário não autorizado")
     return user
