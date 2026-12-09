@@ -27,7 +27,7 @@
 - Ainda faltam MFA, revogação avançada de sessão, CAWI, CATI, aplicativo offline, supervisão de campo e motor estatístico.
 
 ## Próximas etapas
-1. Confirmar o pipeline de Compose após a extração do provisionamento para arquivo dedicado.
+1. Testar o provisionamento em um volume legado real, com backup e conferência das permissões antes/depois.
 2. Estender RLS à tabela de usuários e demais entidades tenant-owned.
 3. Separar privilégios de migração e runtime.
 4. Adicionar autorização por função, MFA e revogação de sessões.
