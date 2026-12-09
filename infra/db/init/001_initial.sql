@@ -1,0 +1,2 @@
+-- CIVLUMA schema v0.2 is created by SQLAlchemy metadata at API startup.
+-- Use versioned migrations (Alembic) before production. This file is intentionally inert.
