@@ -18,13 +18,15 @@ Monólito modular inicialmente, com separação lógica entre frontend, API, ing
 - Bancos do MVP criados antes do Alembic só são adotados quando todas as tabelas e colunas esperadas correspondem ao modelo conhecido; divergências interrompem a inicialização para evitar perda silenciosa de dados.
 - Mudanças de schema futuras devem incluir uma nova revisão Alembic e teste de upgrade/downgrade.
 
-## Multi-tenancy
-Todas as entidades pertencentes a clientes devem possuir `organization_id` direto ou herdado por relacionamento. Antes de liberar produção, implementar:
-- autenticação;
-- autorização por organização e função;
-- RLS testada;
-- segregação de storage;
-- testes negativos entre tenants.
+## Multi-tenancy e RLS
+- `survey_projects` e `audit_events` possuem RLS PostgreSQL habilitada e forçada.
+- O JWT assinado carrega a organização. A API valida a organização contra o usuário e configura `app.current_organization_id` como variável local à transação.
+- Um listener do SQLAlchemy reaplica o contexto após cada novo início de transação, inclusive depois de commits.
+- O Docker Compose provisiona uma role de aplicação sem superuser e não injeta a senha administrativa do PostgreSQL no container da API.
+- A transferência de ownership em bancos existentes é limitada às tabelas CIVLUMA conhecidas.
+- A tabela `users` ainda depende de consultas de autenticação escopadas pela aplicação; RLS nela e nas futuras tabelas tenant-owned continua pendente.
+- A role de aplicação ainda tem CREATE no schema para executar Alembic na inicialização. Produção deverá separar role de migração e role de runtime.
+- Toda nova tabela por organização deve receber `organization_id`, política RLS, testes negativos cross-tenant e revisão de autorização.
 
 ## Coleta offline
 Aplicativo Android futuro:
