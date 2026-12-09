@@ -30,8 +30,10 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:-municipal_intel}
       APP_DB_USER: ${APP_DB_USER:-civluma_app}
       APP_DB_PASSWORD: ${APP_DB_PASSWORD:-${POSTGRES_PASSWORD}}
-    entrypoint: ["/bin/sh", "-ec"]
-    command: |
+    command:
+      - /bin/sh
+      - -ec
+      - |
       if [ "$$APP_DB_USER" = "$$POSTGRES_ADMIN_USER" ]; then
         echo "APP_DB_USER precisa ser diferente de POSTGRES_USER"
         exit 1
