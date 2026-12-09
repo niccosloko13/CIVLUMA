@@ -4,10 +4,14 @@ on:
   push:
     paths:
       - "apps/api/**"
+      - "docker-compose.yml"
+      - ".env.example"
       - ".github/workflows/api-tests.yml"
   pull_request:
     paths:
       - "apps/api/**"
+      - "docker-compose.yml"
+      - ".env.example"
       - ".github/workflows/api-tests.yml"
 
 jobs:
@@ -28,31 +32,8 @@ jobs:
       - name: Run SQLite API smoke tests
         run: python -m unittest discover -s tests -v
 
-  postgres-migrations:
+  postgres-compose:
     runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:16-alpine
-        env:
-          POSTGRES_DB: civluma_test
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U postgres -d civluma_test"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-    defaults:
-      run:
-        working-directory: apps/api
-    env:
-      DATABASE_URL: postgresql+psycopg://civluma_app:civluma_test@localhost:5432/civluma_test
-      JWT_SECRET: civluma-ci-postgres-secret-at-least-32-characters
-      BOOTSTRAP_ADMIN_EMAIL: admin@civluma.test
-      BOOTSTRAP_ADMIN_PASSWORD: Test-Password-For-CIVLUMA-123!
-      BOOTSTRAP_ORG_NAME: CIVLUMA CI
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -60,12 +41,62 @@ jobs:
           python-version: "3.11"
           cache: pip
           cache-dependency-path: apps/api/requirements*.txt
-      - name: Install dependencies
-        run: pip install -r requirements-dev.txt
-      - name: Create least-privilege PostgreSQL application role
+      - name: Create isolated Compose environment
         run: |
-          PGPASSWORD=postgres psql -h localhost -U postgres -d civluma_test -v ON_ERROR_STOP=1 -c "CREATE ROLE civluma_app LOGIN PASSWORD 'civluma_test';"
-          PGPASSWORD=postgres psql -h localhost -U postgres -d civluma_test -v ON_ERROR_STOP=1 -c "GRANT CONNECT ON DATABASE civluma_test TO civluma_app;"
-          PGPASSWORD=postgres psql -h localhost -U postgres -d civluma_test -v ON_ERROR_STOP=1 -c "GRANT USAGE, CREATE ON SCHEMA public TO civluma_app;"
-      - name: Run PostgreSQL migration integration test
+          cat > .env <<'EOF'
+          APP_ENV=test
+          API_PORT=8000
+          WEB_PORT=3000
+          DATABASE_URL=postgresql+psycopg://civluma_app:civluma_app_test@localhost:5432/civluma_test
+          CORS_ORIGINS=http://localhost:3000
+          NEXT_PUBLIC_API_BASE_URL=http://localhost:8000
+          POSTGRES_DB=civluma_test
+          POSTGRES_USER=municipal_admin
+          POSTGRES_PASSWORD=municipal_admin_test
+          APP_DB_USER=civluma_app
+          APP_DB_PASSWORD=civluma_app_test
+          BOOTSTRAP_ORG_NAME=CIVLUMA CI
+          BOOTSTRAP_ADMIN_EMAIL=admin@civluma.test
+          BOOTSTRAP_ADMIN_PASSWORD=Test-Password-For-CIVLUMA-123!
+          JWT_SECRET=civluma-ci-compose-secret-at-least-32-characters
+          JWT_EXPIRE_MINUTES=480
+          EOF
+      - name: Start PostgreSQL, provision app role, and start API
+        run: docker compose up --build -d db api
+      - name: Wait for API health
+        run: |
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://localhost:8000/health; then
+              exit 0
+            fi
+            sleep 2
+          done
+          docker compose ps
+          docker compose logs db db-setup api
+          exit 1
+      - name: Verify runtime role cannot bypass RLS
+        run: |
+          role_superuser="$(docker compose exec -T db psql -U municipal_admin -d civluma_test -tAc "SELECT rolsuper FROM pg_roles WHERE rolname = 'civluma_app'" | tr -d '[:space:]')"
+          survey_rls="$(docker compose exec -T db psql -U municipal_admin -d civluma_test -tAc "SELECT relrowsecurity AND relforcerowsecurity FROM pg_class WHERE relname = 'survey_projects'" | tr -d '[:space:]')"
+          audit_rls="$(docker compose exec -T db psql -U municipal_admin -d civluma_test -tAc "SELECT relrowsecurity AND relforcerowsecurity FROM pg_class WHERE relname = 'audit_events'" | tr -d '[:space:]')"
+          test "$role_superuser" = "f"
+          test "$survey_rls" = "t"
+          test "$audit_rls" = "t"
+      - name: Install API test dependencies
+        working-directory: apps/api
+        run: pip install -r requirements-dev.txt
+      - name: Verify PostgreSQL tenant isolation
+        working-directory: apps/api
+        env:
+          DATABASE_URL: postgresql+psycopg://civluma_app:civluma_app_test@localhost:5432/civluma_test
+          JWT_SECRET: civluma-ci-compose-secret-at-least-32-characters
+          BOOTSTRAP_ADMIN_EMAIL: admin@civluma.test
+          BOOTSTRAP_ADMIN_PASSWORD: Test-Password-For-CIVLUMA-123!
+          BOOTSTRAP_ORG_NAME: CIVLUMA CI
         run: python -m unittest discover -s tests -p 'test_postgres_migration.py' -v
+      - name: Stop Compose stack
+        if: always()
+        run: |
+          if [ -f .env ]; then
+            docker compose down -v --remove-orphans
+          fi
