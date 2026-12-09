@@ -11,6 +11,13 @@ Monólito modular inicialmente, com separação lógica entre frontend, API, ing
 - Object storage: documentos e exportações.
 - Worker assíncrono: futuras importações e relatórios.
 
+## Persistência e migrações
+- SQLAlchemy define o modelo de domínio.
+- Alembic controla o histórico versionado do schema.
+- A API aplica `alembic upgrade head` durante a inicialização.
+- Bancos do MVP criados antes do Alembic só são adotados quando todas as tabelas e colunas esperadas correspondem ao modelo conhecido; divergências interrompem a inicialização para evitar perda silenciosa de dados.
+- Mudanças de schema futuras devem incluir uma nova revisão Alembic e teste de upgrade/downgrade.
+
 ## Multi-tenancy
 Todas as entidades pertencentes a clientes devem possuir `organization_id` direto ou herdado por relacionamento. Antes de liberar produção, implementar:
 - autenticação;
