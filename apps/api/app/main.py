@@ -4,11 +4,12 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 from app.core.config import settings
-from app.db import Base, engine, get_db, SessionLocal
+from app.db import engine, get_db, SessionLocal
 from app import models
 from app.models import Organization, User, Municipality, DataSource, SurveyProject, AuditEvent
 from app.schemas import LoginInput, LoginView, UserView, SurveyCreate
 from app.security import hash_password, verify_password, create_access_token, current_user
+from app.migrations import upgrade_database
 
 
 def seed_initial_data(db: Session) -> None:
@@ -44,7 +45,7 @@ def seed_initial_data(db: Session) -> None:
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    Base.metadata.create_all(bind=engine)
+    upgrade_database()
     with SessionLocal() as db:
         seed_initial_data(db)
     yield
