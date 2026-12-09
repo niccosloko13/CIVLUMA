@@ -16,11 +16,15 @@
 - Registro de eventos administrativos básicos.
 - PostgreSQL via Docker Compose e SQLite para testes locais da API.
 - Migrations versionadas com Alembic, aplicadas na inicialização da API.
+- RLS PostgreSQL inicial em projetos e eventos de auditoria.
+- Role de aplicação PostgreSQL sem superuser provisionada pelo Docker Compose.
 - Interface responsiva com identidade CIVLUMA azul-marinho, branco e prata.
-- Testes automatizados da API e pipelines de CI para API, lint e build web.
+- Testes automatizados da API e pipelines de CI para API, PostgreSQL, lint e build web.
 
 ## O que ainda não está pronto
 
+- RLS na tabela de usuários e em todas as futuras tabelas com dados por organização.
+- Separação de role de migração e role de runtime.
 - Aplicativo Android de coleta offline.
 - Sincronização de entrevistas.
 - Portal CAWI para participantes.
@@ -28,7 +32,6 @@
 - Motor estatístico e ponderação.
 - Integrações automáticas com IBGE, TCE-SP, PNCP e TSE.
 - Gestão completa de entrevistadores e supervisores.
-- RLS no PostgreSQL e testes formais de isolamento multi-tenant.
 - MFA, recuperação de senha e gestão avançada de sessões.
 
 **Não usar esta versão para coletar opiniões políticas ou dados pessoais sensíveis.** O MVP é uma fundação administrativa e de gestão de projetos. A operação de pesquisa só deve começar após revisão jurídica, metodológica e de segurança.
@@ -50,26 +53,27 @@ Set-ExecutionPolicy -Scope Process Bypass
 .\scripts\start-windows.ps1
 ```
 
-O script cria `.env` local, gera uma senha administrativa aleatória, sobe PostgreSQL/API e inicia o painel web. Guarde a senha exibida no primeiro início. O script não sobrescreve um `.env` existente. Para parar os serviços sem apagar o banco, execute `.\scripts\stop-windows.ps1`.
+O script cria `.env` local, gera senhas administrativas e de aplicação, sobe PostgreSQL/API e inicia o painel web. Guarde a senha exibida no primeiro início. O script não sobrescreve um `.env` existente. Para parar os serviços sem apagar o banco, execute `.\scripts\stop-windows.ps1`.
 
 ### Manual
 
 1. Copie `.env.example` para `.env`.
-2. Defina `BOOTSTRAP_ADMIN_EMAIL`, `BOOTSTRAP_ADMIN_PASSWORD`, `POSTGRES_PASSWORD` e `JWT_SECRET` com valores fortes e exclusivos.
-3. Nunca publique `.env` nem credenciais no Git.
-4. Suba banco e API:
+2. Defina `BOOTSTRAP_ADMIN_EMAIL`, `BOOTSTRAP_ADMIN_PASSWORD`, `POSTGRES_PASSWORD`, `APP_DB_PASSWORD` e `JWT_SECRET` com valores fortes e exclusivos.
+3. `POSTGRES_USER/POSTGRES_PASSWORD` são a conta administrativa local do banco. `APP_DB_USER/APP_DB_PASSWORD` são a role não-superuser usada pela API.
+4. Nunca publique `.env` nem credenciais no Git.
+5. Suba banco e API:
 
 ```bash
 docker compose up --build -d db api
 ```
 
-A API aplica automaticamente as migrations pendentes antes de inicializar os dados de referência.
+O serviço `db-setup` provisiona a role de aplicação, transfere apenas as tabelas CIVLUMA conhecidas para ela e a API aplica automaticamente as migrations pendentes. A senha administrativa do PostgreSQL não é enviada ao container da API.
 
 API: http://localhost:8000  
 OpenAPI: http://localhost:8000/docs  
 Health: http://localhost:8000/health
 
-5. Execute o frontend:
+6. Execute o frontend:
 
 ```bash
 cd apps/web
@@ -95,7 +99,7 @@ Se o administrador já existir, a senha não será sobrescrita automaticamente.
 ```text
 apps/api/       FastAPI + SQLAlchemy + Alembic + autenticação
 apps/web/       Next.js + interface CIVLUMA
-infra/db/       notas de inicialização do banco
+infra/db/       scripts de provisionamento do banco
 docs/           produto, arquitetura, segurança e roadmap
 .github/        automação de testes
 ```
@@ -117,12 +121,13 @@ npm run lint
 npm run build
 ```
 
-O GitHub Actions executa os testes da API e as verificações de lint/build do frontend em pushes e pull requests relevantes.
+O GitHub Actions executa testes da API em SQLite e PostgreSQL via Docker Compose, além das verificações de lint/build do frontend.
 
 ## Próximas etapas
 
-1. Testes de isolamento entre organizações e RLS no PostgreSQL.
-2. MFA, revogação de sessão e autorização por função.
-3. CRUD de fontes e indicadores com proveniência.
-4. Coleta CAWI e aplicativo Android offline.
-5. Supervisão de campo e processamento estatístico.
+1. Estender RLS à identidade e a todas as tabelas tenant-owned.
+2. Separar role de migração e role de runtime.
+3. MFA, revogação de sessão e autorização por função.
+4. CRUD de fontes e indicadores com proveniência.
+5. Coleta CAWI e aplicativo Android offline.
+6. Supervisão de campo e processamento estatístico.
