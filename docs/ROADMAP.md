@@ -8,20 +8,20 @@
 - [x] Cadastro/listagem de projetos de pesquisa.
 - [x] Catálogo inicial de fontes públicas.
 - [x] Cadastro do município piloto.
-- [x] Cadastro e listagem de projetos de pesquisa.
-- [x] Catálogo inicial de fontes públicas.
-- [ ] Testes automatizados de API e UI.
-- [ ] Migrations formais.
+- [x] Migrations iniciais versionadas com Alembic.
+- [x] Testes automatizados de API.
+- [x] Lint e build de produção do frontend.
+- [ ] Testes de interface ponta a ponta.
 - [ ] MFA e recuperação de senha.
-- [ ] RLS e auditoria de isolamento multi-tenant.
+- [ ] RLS e auditoria formal de isolamento multi-tenant.
 
 ## P1 — Inteligência municipal
-- [ ] Catálogo de indicadores com fonte, unidade e período.
+- [ ] Catálogo de indicadores com fonte, unidade, período e proveniência.
 - [ ] Pipeline IBGE.
 - [ ] Pipeline PNCP.
 - [ ] Pipeline TCE-SP.
 - [ ] Dados eleitorais oficiais TSE.
-- [ ] Importação documental e proveniência.
+- [ ] Importação documental e atualização rastreável.
 
 ## P2 — Operação de pesquisa multimodo
 - [ ] Versionamento de questionários.
