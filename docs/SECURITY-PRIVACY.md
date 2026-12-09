@@ -11,13 +11,19 @@ Este documento define requisitos; não declara conformidade concluída.
 - Organização do usuário vinculada aos projetos de pesquisa.
 - Histórico de schema versionado com Alembic.
 - Adoção de banco legado condicionada à conferência de tabelas e colunas esperadas.
+- RLS PostgreSQL habilitada e forçada em `survey_projects` e `audit_events`.
+- Contexto de organização aplicado por transação a partir do JWT assinado.
+- Verificação da organização do token contra o registro do usuário.
+- Docker Compose provisiona uma role de aplicação PostgreSQL sem superuser; o segredo administrativo do banco não é enviado ao container da API.
+- Testes de integração verificam isolamento entre organizações e bloqueio de consultas sem contexto.
 
 ## Pendente antes de produção
+- RLS na tabela `users` e em todas as futuras tabelas que contenham dados por organização.
+- Separação entre role de migração e role de runtime. No MVP, a role de aplicação ainda precisa de CREATE no schema para aplicar Alembic na inicialização.
 - MFA para usuários privilegiados.
 - Refresh tokens e revogação de sessão.
 - Rate limiting e proteção contra brute force.
 - CSRF e política de cookies caso a autenticação migre para cookies.
-- RLS PostgreSQL e testes cross-tenant.
 - Gestão de segredos e rotação de chaves.
 - Backups criptografados e teste de restauração.
 - Monitoramento, resposta a incidentes e revisão independente.
