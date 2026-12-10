@@ -1,7 +1,6 @@
-"use client";
-
 import Link from "next/link";
-import { ArrowLeft, ArrowUpRight, BookOpen, Building2, ChartNoAxesCombined, ClipboardList, Compass, FileText, GraduationCap, Home, MapPinned, ShieldCheck, Users } from "lucide-react";
+import type { ReactNode } from "react";
+import { ArrowUpRight, BookOpen, Building2, ClipboardList, GraduationCap, Home, MapPinned, ShieldCheck, Users } from "lucide-react";
 import "./estudos.css";
 
 const population = [
@@ -36,7 +35,7 @@ function Bar({ label, value, display, max = 100 }: { label: string; value: numbe
   </div>;
 }
 
-function Source({ href, children }: { href: string; children: React.ReactNode }) {
+function Source({ href, children }: { href: string; children: ReactNode }) {
   return <a className="ce-source" href={href} target="_blank" rel="noreferrer">{children}<ArrowUpRight size={13}/></a>;
 }
 
