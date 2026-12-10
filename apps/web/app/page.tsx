@@ -29,49 +29,32 @@ function Brand() {
 }
 
 function TerritoryGraphic() {
+  const mapUrl = "https://www.openstreetmap.org/export/embed.html?bbox=-46.75%2C-23.86%2C-46.38%2C-23.52&layer=mapnik&marker=-23.69%2C-46.565";
   return <div className="cl-territory">
-    <div className="cl-map-top"><span>ATLAS CIVLUMA <i> / </i> ESTUDO 001</span><span className="cl-map-live"><b/> RECORTE PILOTO</span></div>
-    <div className="cl-map-art">
-      <svg viewBox="0 0 620 560" role="img" aria-label="Ilustração cartográfica abstrata de território urbano, sem representar limites geográficos oficiais">
-        <defs>
-          <pattern id="cl-grid" width="34" height="34" patternUnits="userSpaceOnUse"><path d="M34 0H0V34" fill="none" stroke="#AFC2D0" strokeOpacity=".12" strokeWidth=".7"/></pattern>
-          <linearGradient id="cl-route" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#E4D7B8"/><stop offset="1" stopColor="#91B2C5"/></linearGradient>
-        </defs>
-        <rect width="620" height="560" fill="url(#cl-grid)"/>
-        <g fill="none" stroke="#A9BECC" strokeOpacity=".23" strokeWidth="1">
-          <path d="M-30 88C74 28 120 112 204 70S351 6 440 58s120 20 220-24"/>
-          <path d="M-30 112C75 52 126 136 210 94s144-64 230-12 123 20 220-24"/>
-          <path d="M-30 136C77 76 132 160 216 118s146-64 232-12 125 20 220-24"/>
-          <path d="M-30 160C79 100 138 184 222 142s148-64 234-12 127 20 220-24"/>
-          <path d="M-30 184C81 124 144 208 228 166s150-64 236-12 129 20 220-24"/>
-          <path d="M-50 365C40 292 130 352 218 314s126-88 226-54 120 58 226 4"/>
-          <path d="M-50 389C44 316 134 376 222 338s128-88 230-54 122 58 228 4"/>
-          <path d="M-50 413C48 340 138 400 226 362s130-88 234-54 124 58 230 4"/>
-          <path d="M-50 437C52 364 142 424 230 386s132-88 238-54 126 58 232 4"/>
-          <path d="M-50 461C56 388 146 448 234 410s134-88 242-54 128 58 234 4"/>
-          <path d="M88 -30C44 64 125 115 91 202S42 346 108 430s50 92 15 170"/>
-          <path d="M112 -30C68 64 149 115 115 202S66 346 132 430s50 92 15 170"/>
-          <path d="M136 -30C92 64 173 115 139 202S90 346 156 430s50 92 15 170"/>
-          <path d="M460 -30C416 64 497 115 463 202S414 346 480 430s50 92 15 170"/>
-          <path d="M484 -30C440 64 521 115 487 202S438 346 504 430s50 92 15 170"/>
-        </g>
-        <g fill="none" stroke="#D7E0E4" strokeOpacity=".34" strokeWidth="1.2">
-          <path d="M-15 260L635 176M-15 280L635 196M-15 300L635 216M-15 320L635 236"/>
-          <path d="M180 -20L270 580M202 -20L292 580M224 -20L314 580"/>
-          <path d="M390 -20L300 580M414 -20L324 580M438 -20L348 580"/>
-        </g>
-        <path d="M-10 450C94 402 139 450 215 386S334 246 403 284s105 95 227-10" fill="none" stroke="url(#cl-route)" strokeWidth="3.5" strokeLinecap="round" strokeDasharray="2 0"/>
-        <path d="M-10 450C94 402 139 450 215 386S334 246 403 284s105 95 227-10" fill="none" stroke="#E5D8BB" strokeOpacity=".4" strokeWidth="15" strokeLinecap="round"/>
-        <g><circle cx="216" cy="386" r="14" fill="#E4D7B8" fillOpacity=".12"/><circle cx="216" cy="386" r="5" fill="#E4D7B8"/><circle cx="216" cy="386" r="2" fill="#152D42"/></g>
-        <g fill="#D7E1E7" fontFamily="Arial,sans-serif" fontSize="9" letterSpacing="2">
-          <text x="42" y="54">ZONA NORTE</text><text x="438" y="130">EIXO URBANO</text><text x="402" y="474">ZONA SUL</text><text x="48" y="500">LEITURA TERRITORIAL</text>
-        </g>
-        <g transform="translate(216 386)"><path d="M0 -42V-18M-42 0H-18M18 0H42M0 18V42" stroke="#E4D7B8" strokeWidth="1" strokeOpacity=".75"/><circle r="24" fill="none" stroke="#E4D7B8" strokeOpacity=".4"/></g>
-      </svg>
-      <div className="cl-map-pin"><span className="cl-pin-dot"/><span><b>SÃO BERNARDO DO CAMPO</b><small>MUNICÍPIO-PILOTO · SP</small></span></div>
-      <div className="cl-map-coord">23° S <span>·</span> REGIÃO METROPOLITANA DE SÃO PAULO</div>
+    <div className="cl-map-top">
+      <span>ATLAS CIVLUMA <i> / </i> SÃO BERNARDO DO CAMPO</span>
+      <span className="cl-map-live"><b/> RECORTE PILOTO</span>
     </div>
-    <div className="cl-map-bottom"><span>01 <i>/</i> TERRITÓRIO INICIAL</span><span>CARTOGRAFIA CONCEITUAL — NÃO É MAPA OFICIAL</span></div>
+    <div className="cl-map-art">
+      <iframe
+        className="cl-map-frame"
+        src={mapUrl}
+        title="Mapa interativo de São Bernardo do Campo e municípios do entorno"
+        loading="lazy"
+        allowFullScreen
+      />
+      <div className="cl-map-vignette" aria-hidden="true"/>
+      <div className="cl-map-location-card">
+        <span className="cl-pin-dot"/>
+        <span><b>SÃO BERNARDO DO CAMPO</b><small>MUNICÍPIO-PILOTO · SP</small></span>
+      </div>
+      <div className="cl-map-coord">23° 41′ S <span>·</span> 46° 33′ W</div>
+      <div className="cl-map-interaction">MAPA INTERATIVO <span>·</span> ZOOM E NAVEGAÇÃO</div>
+    </div>
+    <div className="cl-map-bottom">
+      <span>01 <i>/</i> TERRITÓRIO INICIAL</span>
+      <span>BASE CARTOGRÁFICA © OPENSTREETMAP CONTRIBUTORS</span>
+    </div>
   </div>;
 }
 
