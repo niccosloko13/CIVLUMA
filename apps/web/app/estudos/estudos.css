@@ -281,3 +281,156 @@
  .ce-site{scroll-behavior:auto}
  .ce-site *{transition:none!important;animation:none!important}
 }
+
+
+/* CIVLUMA 2026 — legibilidade, profundidade e movimento editorial */
+.ce-site{font-size:16px;scroll-behavior:smooth}
+.ce-site p{font-size:15px;line-height:1.85}
+.ce-wrap{width:min(1220px,100% - 88px)}
+.ce-topline{height:34px;font-size:9px;letter-spacing:1.35px}
+.ce-header{height:86px;position:sticky;top:0;background:rgba(243,242,237,.95);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.ce-header nav a,.ce-header-cta{font-size:12px}
+.ce-brand strong{font-size:19px}
+.ce-brand small{font-size:8px}
+.ce-hero-grid{min-height:530px;gap:65px}
+.ce-eyebrow,.ce-section-no{font-size:10px}
+.ce-hero h1{font-size:clamp(51px,5.4vw,76px);line-height:1.02;letter-spacing:-1.9px}
+.ce-hero-copy>p{font-size:16px;line-height:1.85;max-width:620px}
+.ce-hero-meta span{font-size:9px}
+.ce-hero-panel{min-height:330px;padding:32px;box-shadow:0 24px 60px #06182730}
+.ce-panel-top,.ce-panel-foot{font-size:8px}
+.ce-panel-number{font-size:clamp(58px,5.5vw,78px)}
+.ce-panel-label{font-size:13px}
+.ce-disclaimer p{font-size:13px;line-height:1.75}
+.ce-overview{padding:100px 0 92px}
+.ce-section-heading{gap:55px;margin-bottom:48px}
+.ce-section-heading h2,.ce-report h2,.ce-method h2,.ce-next h2{font-size:clamp(43px,4.4vw,60px);line-height:1.06}
+.ce-section-heading>p{font-size:14px;line-height:1.85;max-width:430px}
+.ce-metric{padding-top:27px;padding-bottom:27px}
+.ce-metric strong{font-size:42px}
+.ce-metric span{font-size:12px}
+.ce-metric small{font-size:10px}
+.ce-report{padding-top:95px;padding-bottom:100px}
+.ce-report-copy>p,.ce-method-grid>div:first-child>p,.ce-next p{font-size:15px;line-height:1.85}
+.ce-insight{padding:22px}
+.ce-insight strong{font-size:16px}
+.ce-insight p{font-size:13px;line-height:1.75}
+.ce-chart-card{padding:22px}
+.ce-chart-title{font-size:13px}
+.ce-chart-unit,.ce-chart-foot{font-size:10px}
+.ce-pop-chart{min-height:210px}
+.ce-age-title{font-size:13px}
+.ce-bar-label{font-size:12px}
+.ce-table-shell{overflow-x:auto}
+.ce-data-table th{font-size:10px;padding:14px}
+.ce-data-table td{font-size:12px;padding:14px}
+.ce-table-tag{font-size:9px}
+.ce-territory-insight strong{font-size:29px}
+.ce-territory-insight p{font-size:13px;line-height:1.75}
+.ce-economic-total{font-size:48px}
+.ce-economic-kpis strong{font-size:25px}
+.ce-economic-kpis span{font-size:11px}
+.ce-governance-grid article{padding:22px}
+.ce-governance-grid article h3{font-size:18px}
+.ce-governance-grid article p{font-size:13px;line-height:1.75}
+.ce-governance-note{font-size:12px;line-height:1.7}
+.ce-method{padding-top:100px;padding-bottom:105px}
+.ce-method-card{padding:27px}
+.ce-method-card-head{font-size:10px}
+.ce-method-card h3{font-size:32px;line-height:1.12}
+.ce-question{padding:18px 0;gap:15px}
+.ce-question span{font-size:14px}
+.ce-question p{font-size:14px;line-height:1.75}
+.ce-method-note{font-size:12px;line-height:1.7}
+.ce-protocol-stamp{padding:15px 17px}
+.ce-protocol-stamp strong{font-size:13px}
+.ce-protocol-stamp small{font-size:10px}
+.ce-field-grid{gap:35px}
+.ce-field-number>strong{font-size:78px}
+.ce-field-number p{font-size:13px;line-height:1.7}
+.ce-field-steps strong{font-size:14px}
+.ce-field-steps small{font-size:12px;line-height:1.65}
+.ce-election-panel{padding:26px}
+.ce-election-top{font-size:10px}
+.ce-election-line{font-size:13px}
+.ce-source-row{min-height:92px;padding:18px 0}
+.ce-source-index{font-size:15px}
+.ce-source-copy strong{font-size:14px}
+.ce-source-copy small{font-size:12px;line-height:1.65}
+.ce-source-tag{font-size:9px}
+.ce-version-note strong{font-size:13px}
+.ce-version-note small{font-size:11px}
+.ce-next{padding:82px 0}
+.ce-next p{font-size:14px}
+.ce-footer-main p{font-size:12px;line-height:1.7}
+.ce-footer-bottom{font-size:8px;letter-spacing:.8px}
+.ce-back-top{font-size:9px}
+.ce-reading-nav-inner{min-height:58px;gap:clamp(14px,1.8vw,25px)}
+.ce-reading-label{font-size:9px}
+.ce-reading-nav a{font-size:12px}
+.ce-reading-nav a b{font-size:15px}
+.ce-hero-panel:after{content:"";position:absolute;inset:18px;border:1px solid #ffffff12;border-radius:2px;pointer-events:none}
+.ce-hero-panel:before{content:"";position:absolute;width:210px;height:210px;right:-70px;top:35px;border:1px solid #dce8eb20;border-radius:50%;box-shadow:0 0 0 22px #dce8eb08,0 0 0 46px #dce8eb06;animation:ce-orbit 32s linear infinite}
+.ce-metric,.ce-insight,.ce-chart-card,.ce-governance-grid article,.ce-source-row{transition:transform .22s ease,box-shadow .22s ease,background .22s ease}
+.ce-metric:hover,.ce-insight:hover,.ce-chart-card:hover{transform:translateY(-3px);box-shadow:0 16px 34px #18364a12}
+.ce-governance-grid article:hover{transform:translateY(-3px);box-shadow:0 12px 25px #18364a0e}
+.ce-source-row:hover{background:#f3f5f1}
+@keyframes ce-orbit{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:no-preference){
+ .ce-site section:not(.ce-hero){animation:ce-enter .65s both;animation-timeline:view();animation-range:entry 0% entry 18%}
+ .ce-metric{animation:ce-enter .55s both;animation-timeline:view();animation-range:entry 0% entry 30%}
+}
+@keyframes ce-enter{from{opacity:.35;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:900px){
+ .ce-wrap{width:calc(100% - 56px)}
+ .ce-hero-grid{gap:35px;min-height:490px}
+ .ce-hero h1{font-size:clamp(44px,6.5vw,62px)}
+ .ce-section-heading h2,.ce-report h2,.ce-method h2,.ce-next h2{font-size:clamp(39px,5.2vw,52px)}
+ .ce-metric strong{font-size:35px}
+}
+@media(max-width:650px){
+ .ce-wrap{width:calc(100% - 36px)}
+ .ce-topline{font-size:7px;letter-spacing:.7px;height:auto;min-height:32px}
+ .ce-header{height:72px}
+ .ce-header nav{gap:16px}
+ .ce-header nav a{font-size:10px}
+ .ce-hero-grid{grid-template-columns:1fr;gap:30px;padding-top:54px;padding-bottom:50px}
+ .ce-hero h1{font-size:clamp(43px,10vw,58px);letter-spacing:-1.3px}
+ .ce-hero-copy>p{font-size:14px}
+ .ce-hero-panel{min-height:265px;padding:22px}
+ .ce-panel-number{font-size:60px;margin-top:45px}
+ .ce-panel-coord{top:85px;right:20px}
+ .ce-disclaimer-inner{align-items:flex-start;padding:15px 0}
+ .ce-disclaimer p{font-size:12px}
+ .ce-overview,.ce-report,.ce-method{padding:70px 0}
+ .ce-section-heading{display:block;margin-bottom:30px}
+ .ce-section-heading>p{margin-top:17px;font-size:13px}
+ .ce-metrics{grid-template-columns:repeat(2,1fr);margin-bottom:55px}
+ .ce-metric{padding:17px 10px 17px 0}
+ .ce-metric+.ce-metric{padding-left:13px}
+ .ce-metric:nth-child(odd){border-left:0;padding-left:0}
+ .ce-metric:nth-child(even){border-left:1px solid #d7dddb;padding-left:14px}
+ .ce-metric strong{font-size:31px}
+ .ce-metric span{font-size:11px}
+ .ce-metric small{font-size:9px}
+ .ce-report-copy>p,.ce-method-grid>div:first-child>p,.ce-next p{font-size:14px}
+ .ce-insight{padding:17px}
+ .ce-insight strong{font-size:15px}
+ .ce-insight p{font-size:12px}
+ .ce-chart-card{padding:16px}
+ .ce-data-table th{font-size:9px;padding:11px}
+ .ce-data-table td{font-size:11px;padding:11px}
+ .ce-method-card{padding:19px}
+ .ce-method-card h3{font-size:27px}
+ .ce-question p{font-size:12px}
+ .ce-field-number>strong{font-size:65px}
+ .ce-source-row{gap:10px;align-items:flex-start}
+ .ce-source-copy strong{font-size:12px}
+ .ce-source-copy small{font-size:10px}
+ .ce-footer-bottom{flex-wrap:wrap;gap:10px}
+ .ce-reading-nav-inner{min-height:48px;gap:16px;padding:0 18px}
+ .ce-reading-nav a{font-size:10px}
+ .ce-reading-nav a b{font-size:13px}
+ .ce-reading-label{display:none}
+}
+@media(prefers-reduced-motion:reduce){.ce-site *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
