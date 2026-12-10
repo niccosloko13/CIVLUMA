@@ -1,9 +1,9 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import {
-  ArrowUpRight, BookOpen, Building2, BusFront, ChartNoAxesCombined,
+  ArrowUpRight, BookOpen, BusFront,
   ClipboardList, GraduationCap, HeartPulse, Home, Landmark, MapPinned,
-  ShieldCheck, Users, Wallet
+  ShieldCheck, Wallet
 } from "lucide-react";
 import "./estudos.css";
 
