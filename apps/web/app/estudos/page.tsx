@@ -51,13 +51,29 @@ function Source({ href, children }: { href: string; children: ReactNode }) {
 }
 
 export default function EstudosPage() {
-  return <main className="ce-site">
+  return <main id="top" className="ce-site">
+    <a className="ce-skip-link" href="#estudos">Pular para o conteúdo principal</a>
     <div className="ce-topline"><div className="ce-wrap"><span>CENTRO DE ESTUDOS E INTELIGÊNCIA</span><span>SÃO BERNARDO DO CAMPO <i>/</i> SP</span></div></div>
     <header className="ce-header"><div className="ce-wrap ce-header-inner">
       <Link href="/" className="ce-brand" aria-label="CIVLUMA início"><span className="ce-brand-mark">C</span><span><strong>CIVLUMA</strong><small>INTELIGÊNCIA MUNICIPAL</small></span></Link>
       <nav><Link href="/">Institucional</Link><a className="ce-active" href="#estudos">Estudos</a><a href="#metodo">Método</a><a href="#fontes">Fontes</a></nav>
       <Link className="ce-header-cta" href="/#projeto">Conheça a CIVLUMA <ArrowUpRight size={14}/></Link>
     </div></header>
+
+    <nav className="ce-reading-nav" aria-label="Navegação do caderno técnico">
+      <div className="ce-wrap ce-reading-nav-inner">
+        <span className="ce-reading-label">NESTE CADERNO</span>
+        <a href="#estudos"><b>01</b> Retrato</a>
+        <a href="#populacao"><b>02</b> Demografia</a>
+        <a href="#territorio"><b>03</b> Território</a>
+        <a href="#economia"><b>04</b> Economia</a>
+        <a href="#gestao"><b>05</b> Gestão</a>
+        <a href="#metodo"><b>06</b> Pesquisa</a>
+        <a href="#metodologia"><b>07</b> Método</a>
+        <a href="#eleitoral"><b>08</b> Eleições</a>
+        <a href="#fontes"><b>09</b> Fontes</a>
+      </div>
+    </nav>
 
     <section className="ce-hero ce-hero-expanded"><div className="ce-wrap ce-hero-grid">
       <div className="ce-hero-copy">
@@ -181,6 +197,6 @@ export default function EstudosPage() {
     </div></section>
 
     <section className="ce-next"><div className="ce-wrap ce-next-inner"><span className="ce-section-no">CIVLUMA <i>/</i> INTELIGÊNCIA MUNICIPAL</span><h2>Mais transparência<br/><em>em cada conclusão.</em></h2><p>O compromisso é simples: nenhuma conclusão sem método, nenhum número sem fonte e nenhuma pesquisa apresentada como realizada antes de ir a campo.</p><Link href="/#projeto" className="ce-next-button">Conheça o projeto institucional <ArrowUpRight size={15}/></Link></div></section>
-    <footer className="ce-footer"><div className="ce-wrap"><div className="ce-footer-main"><Link href="/" className="ce-brand"><span className="ce-brand-mark">C</span><span><strong>CIVLUMA</strong><small>INTELIGÊNCIA MUNICIPAL</small></span></Link><p>Pesquisa, dados e inteligência territorial.<br/>São Bernardo do Campo · São Paulo · Brasil</p></div><div className="ce-footer-bottom"><span>© 2026 CIVLUMA</span><span>CADERNO TÉCNICO 001 · VERSÃO 1.1</span><span>FONTES E MÉTODO IDENTIFICADOS</span></div></div></footer>
+    <footer className="ce-footer"><div className="ce-wrap"><div className="ce-footer-main"><Link href="/" className="ce-brand"><span className="ce-brand-mark">C</span><span><strong>CIVLUMA</strong><small>INTELIGÊNCIA MUNICIPAL</small></span></Link><p>Pesquisa, dados e inteligência territorial.<br/>São Bernardo do Campo · São Paulo · Brasil</p></div><div className="ce-footer-bottom"><span>© 2026 CIVLUMA</span><span>CADERNO TÉCNICO 001 · VERSÃO 1.1</span><span>FONTES E MÉTODO IDENTIFICADOS</span><a className="ce-back-top" href="#top">VOLTAR AO INÍCIO ↑</a></div></div></footer>
   </main>;
 }
