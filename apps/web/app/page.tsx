@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import {
   Activity, ArrowRight, ArrowUpRight, BarChart3, BookOpen, Check,
   ChevronRight, ClipboardCheck, Compass, Database, FileSearch, Globe2,
@@ -26,14 +27,14 @@ const steps = [
 ];
 
 function Brand() {
-  return <a className="cl-brand" href="/" aria-label="CIVLUMA — início">
+  return <Link className="cl-brand" href="/" aria-label="CIVLUMA — início">
     <svg className="cl-brand-symbol" viewBox="0 0 42 42" fill="none" aria-hidden="true">
       <path d="M30.5 7.5H15.8C10.3 7.5 6 11.8 6 17.3v7.4c0 5.5 4.3 9.8 9.8 9.8h14.7" stroke="currentColor" strokeWidth="1.7"/>
       <path d="M17 14.2h18.8M17 21h13.5M17 27.8h18.8" stroke="currentColor" strokeWidth="1.35"/>
       <path d="M30.5 7.5v27" stroke="currentColor" strokeWidth="1.1" opacity=".45"/>
     </svg>
     <span><strong>CIVLUMA</strong><small>INTELIGÊNCIA MUNICIPAL</small></span>
-  </a>;
+  </Link>;
 }
 
 function TerritoryVisual() {
