@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import {
-  Activity, ArrowUpRight, BarChart3, BookOpen, Building2, CheckCircle2,
+  Activity, BarChart3, BookOpen, Building2, CheckCircle2,
   ClipboardList, Database, FileText, Globe2, LogOut, MapPinned, Menu,
   Plus, RefreshCw, ShieldCheck, Users, X, LockKeyhole, Search, ExternalLink,
 } from "lucide-react";
