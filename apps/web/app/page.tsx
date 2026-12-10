@@ -65,9 +65,9 @@ export default function PresentationHome() {
     <header className="cl-header"><div className="cl-wrap cl-header-inner">
       <Brand/>
       <nav className={mobile ? "cl-nav cl-nav-open" : "cl-nav"} aria-label="Navegação principal">
-        <a href="#visao" onClick={()=>setMobile(false)}>Visão</a><a href="#metodo" onClick={()=>setMobile(false)}>Metodologia</a><a href="#plataforma" onClick={()=>setMobile(false)}>Plataforma</a><a href="#territorio" onClick={()=>setMobile(false)}>Território</a>
+        <a href="#visao" onClick={()=>setMobile(false)}>Visão</a><a href="/estudos" onClick={()=>setMobile(false)}>Estudos</a><a href="#metodo" onClick={()=>setMobile(false)}>Metodologia</a><a href="#plataforma" onClick={()=>setMobile(false)}>Plataforma</a><a href="#territorio" onClick={()=>setMobile(false)}>Território</a>
       </nav>
-      <a className="cl-header-link" href="#projeto">Apresentação institucional <ArrowUpRight size={15}/></a>
+      <a className="cl-header-link" href="/estudos">Centro de estudos <ArrowUpRight size={15}/></a>
       <button className="cl-menu" aria-label={mobile ? "Fechar menu" : "Abrir menu"} aria-expanded={mobile} onClick={()=>setMobile(!mobile)}>{mobile ? <X/> : <Menu/>}</button>
     </div></header>
 
